@@ -1,5 +1,5 @@
 import { ISubscriptionMap, MqttClient } from 'mqtt';
-import { allowInsecureTls, BaseTransporter, BaseTransporterOptions } from './base';
+import { allowInsecureTls, BaseTransporter, BaseTransporterOptions, SendOptions } from './base';
 
 const mqtt = require('mqtt');
 
@@ -63,11 +63,12 @@ export class MqttTransporter extends BaseTransporter {
     });
   }
 
-  async _send(data: any) {
+  async _send(data: any, options?: SendOptions) {
     if (!this.mqttClient?.connected) {
       throw new Error('mqtt client not connected');
     }
-    const { publishTopic, qos } = this.options;
+    const { publishTopic } = this.options;
+    const qos = options?.qos ?? this.options.qos;
     const message = JSON.stringify(data);
     await new Promise<void>((resolve, reject) => {
       this.mqttClient.publish(publishTopic, message, { qos }, (err) => {
